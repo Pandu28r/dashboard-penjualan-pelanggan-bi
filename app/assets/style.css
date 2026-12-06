@@ -1,0 +1,28 @@
+body { background:#f6f7f9; color:#1f2933; font-family:Inter,"Segoe UI",sans-serif; }
+.sidebar { position:fixed; top:0; left:0; bottom:0; width:220px; background:#fff; border-right:1px solid #e5e7eb; padding:20px 12px; }
+.brand { font-weight:700; font-size:18px; padding:0 8px; }
+.brand-sub { font-size:12px; color:#6b7280; padding:0 8px 16px; }
+.sidebar .nav-link { color:#374151; font-size:14px; padding:7px 10px; border-radius:6px; }
+.sidebar .nav-link.active { background:#3b6ea5; color:#fff; }
+.content { margin-left:220px; padding:16px 24px 40px; }
+.global-filter { display:flex; gap:16px; align-items:flex-end; background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:10px 14px; margin-bottom:16px; position:sticky; top:0; z-index:10; }
+.global-filter label { font-size:11px; color:#6b7280; text-transform:uppercase; letter-spacing:.04em; margin-bottom:2px; }
+.filter-period { flex:2; } .filter-dd { flex:1; }
+.page-title { font-weight:650; font-size:20px; margin:4px 0 2px; }
+.page-sub { color:#6b7280; font-size:13px; margin-bottom:14px; max-width:1100px; }
+.bi-card { background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:12px 14px; height:100%; }
+.action-title { font-weight:600; font-size:14px; margin-bottom:2px; }
+.subtitle { color:#6b7280; font-size:12px; margin-bottom:6px; }
+.persp { font-size:12px; font-weight:600; color:#6b7280; text-transform:uppercase; letter-spacing:.05em; margin-bottom:6px; }
+.kpi-link { text-decoration:none; color:inherit; display:block; margin-bottom:10px; }
+.kpi-card { background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:10px 12px; }
+.kpi-link:hover .kpi-card { border-color:#3b6ea5; }
+.kpi-top { display:flex; justify-content:space-between; align-items:center; }
+.kpi-code { font-size:11px; color:#6b7280; }
+.rag { color:#fff; font-size:11px; font-weight:600; padding:1px 8px; border-radius:10px; }
+.kpi-name { font-size:13px; font-weight:600; margin-top:2px; }
+.kpi-value { font-size:24px; font-weight:700; line-height:1.2; }
+.kpi-value.small { font-size:18px; }
+.kpi-meta { font-size:11px; color:#6b7280; }
+.story { font-size:14px; line-height:1.55; }
+.diag { font-size:13px; padding-left:18px; } .diag li { margin-bottom:6px; }

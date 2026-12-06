@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+/* Latin subset only (covers £); other subsets are not needed for Indonesian text. */
+@font-face {
+  font-family: "Atkinson Hyperlegible Next Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+/* Project design tokens. Tailwind's default palette is removed on purpose,
+   so classes like bg-blue-500 do not exist. */
+@theme {
+  --color-*: initial;
+  --color-ground: #ffffff;
+  --color-panel: #f4f6f9;
+  --color-rule: #d9dfe7;
+  --color-ink: #1c2733;
+  --color-muted: #4b5563;
+  --color-base: #2f5f96;
+  --color-context: #8a939d;
+  --color-emphasis: #c8611a;
+  --color-ord-1: #1d3f66;
+  --color-ord-2: #2f5c92;
+  --color-ord-3: #4673ab;
+  --color-ord-4: #6790c6;
+  --color-ord-5: #93b2d9;
+  --color-ok-ink: #1f6b2a;
+  --color-ok-tint: #e5f2e6;
+  --color-near-ink: #8a5a00;
+  --color-near-tint: #fdf3dc;
+  --color-bad-ink: #a32020;
+  --color-bad-tint: #fbe6e4;
+
+  --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+
+  --radius-*: initial;
+  --radius-control: 6px;
+  --radius-panel: 8px;
+  --radius-full: 9999px;
+
+  --shadow-*: initial;
+
+  --text-*: initial;
+  --text-small: 13px;
+  --text-small--line-height: 1.5;
+  --text-body: 15px;
+  --text-body--line-height: 1.55;
+  --text-title: 20px;
+  --text-title--line-height: 1.3;
+  --text-conclusion: 32px;
+  --text-conclusion--line-height: 1.2;
+}
+
+/* Page conclusion: 26px on phones (long product names), 32px from tablet width up. */
+@utility conclusion {
+  font-size: 26px;
+  line-height: 1.2;
+  @media (min-width: 48rem) { font-size: 32px; }
+}
+
+@layer base {
+  html { background: var(--color-ground); color: var(--color-ink); }
+  body { font-family: var(--font-sans); font-size: 15px; line-height: 1.55; margin: 0; }
+  :focus-visible { outline: 2px solid var(--color-base); outline-offset: 2px; }
+  h2[tabindex="-1"]:focus { outline: none; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+}

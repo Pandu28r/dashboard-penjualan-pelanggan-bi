@@ -1,0 +1,12 @@
+/* Minimal subset of Bootstrap grid/utilities used by dash-bootstrap-components (offline) */
+*,*::before,*::after{box-sizing:border-box} body{margin:0;font-size:14px}
+.row{display:flex;flex-wrap:wrap;margin-left:-8px;margin-right:-8px}
+.row>*{padding-left:8px;padding-right:8px;width:100%;flex:1 0 0%}
+.g-2{row-gap:8px}.g-3{row-gap:16px}
+@media (min-width:768px){.col-md-2{flex:0 0 auto;width:16.667%}.col-md-3{flex:0 0 auto;width:25%}.col-md-5{flex:0 0 auto;width:41.667%}.col-md-6{flex:0 0 auto;width:50%}.col-md-7{flex:0 0 auto;width:58.333%}.col-md-8{flex:0 0 auto;width:66.667%}}
+@media (max-width:767px){.row>*{flex:0 0 100%}.sidebar{position:static!important;width:auto!important}.content{margin-left:0!important}.global-filter{flex-wrap:wrap}}
+.mt-1{margin-top:16px}.mt-2{margin-top:8px}.mt-3{margin-top:16px}.mb-1{margin-bottom:4px}.mb-2{margin-bottom:8px}
+.nav{display:flex;flex-direction:column;padding-left:0;list-style:none;gap:2px}.nav-link{display:block;text-decoration:none}
+.btn{display:inline-block;border:1px solid #d1d5db;background:#fff;border-radius:6px;font-size:12px;padding:3px 10px;cursor:pointer;color:#374151}
+.btn:hover{background:#f3f4f6}
+h4,h5{margin:0} p{margin:0}

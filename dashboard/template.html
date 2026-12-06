@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Penjualan & Pelanggan</title>
+<style>
+  :root { --ink:#1f2933; --muted:#6b7280; --line:#e5e7eb; --bg:#f5f6f8; --card:#fff;
+          --base:#3b6ea5; --base2:#a9c1dc; --accent:#e07a1f; --good:#2e7d32; --warn:#d89a00; --bad:#c62828; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI", Inter, Arial, sans-serif; background:var(--bg); color:var(--ink); font-size:14px; }
+  header { background:#fff; border-bottom:1px solid var(--line); padding:14px 24px 0; position:sticky; top:0; z-index:5; }
+  .brand { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px; }
+  .brand h1 { font-size:19px; margin:0; }
+  .brand span { color:var(--muted); font-size:12px; }
+  nav { display:flex; gap:4px; margin-top:10px; overflow-x:auto; }
+  nav button { border:none; background:none; padding:10px 14px; font-size:14px; color:var(--muted); cursor:pointer;
+               border-bottom:3px solid transparent; white-space:nowrap; font-family:inherit; }
+  nav button.on { color:var(--ink); font-weight:600; border-bottom-color:var(--base); }
+  main { padding:18px 24px 40px; max-width:1320px; margin:0 auto; }
+  .page { display:none; } .page.on { display:block; }
+  h2 { font-size:20px; margin:0 0 4px; }
+  .lead { color:var(--muted); margin:0 0 16px; max-width:900px; line-height:1.5; }
+  .grid { display:grid; gap:14px; }
+  .g6 { grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); }
+  .g2 { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } .g32 { grid-template-columns:minmax(0,3fr) minmax(0,2fr); } .card { min-width:0; }
+  @media (max-width:900px) { .g2, .g32 { grid-template-columns:1fr; } main { padding:14px; } header { padding:12px 14px 0; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .card h3 { font-size:15px; margin:0 0 2px; }
+  .card .sub { color:var(--muted); font-size:12px; margin-bottom:6px; }
+  .kpi .label { color:var(--muted); font-size:13px; }
+  .kpi .val { font-size:26px; font-weight:700; margin:4px 0 2px; }
+  .kpi .chg { font-size:13px; }
+  .kpi .tgt { font-size:12px; color:var(--muted); margin-top:6px; }
+  .chip { display:inline-block; font-size:12px; font-weight:600; color:#fff; padding:2px 10px; border-radius:12px; }
+  .up { color:var(--good); } .down { color:var(--bad); }
+  .filters { display:flex; gap:12px; flex-wrap:wrap; background:#fff; border:1px solid var(--line); border-radius:10px;
+             padding:10px 14px; margin-bottom:14px; align-items:center; }
+  .filters label { font-size:12px; color:var(--muted); margin-right:6px; }
+  select { font-family:inherit; font-size:14px; padding:6px 10px; border:1px solid #cfd4da; border-radius:6px; background:#fff; }
+  ul.story { margin:6px 0 0; padding-left:18px; line-height:1.55; } ul.story li { margin-bottom:6px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { text-align:left; color:var(--muted); font-weight:600; border-bottom:1px solid var(--line); padding:6px 8px; }
+  td { border-bottom:1px solid var(--line); padding:6px 8px; } td.num, th.num { text-align:right; }
+  .tbl { overflow-x:auto; max-height:430px; overflow-y:auto; }
+  .grp { border-left:5px solid var(--base); }
+  .grp .n { font-size:22px; font-weight:700; }
+  .grp .act { font-size:12px; margin-top:6px; background:#f3f6fa; padding:6px 8px; border-radius:6px; }
+  .bundle .arrow { font-size:13px; line-height:1.45; }
+  .bundle .big { font-size:20px; font-weight:700; color:var(--base); }
+  .help { font-size:12px; color:var(--muted); margin-top:6px; }
+  footer { color:var(--muted); font-size:12px; text-align:center; padding:12px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><h1>Dashboard Penjualan & Pelanggan</h1>
+    <span>Toko online perlengkapan hadiah (Inggris) · data Des 2009 – 9 Des 2011 · mata uang £ (poundsterling)</span></div>
+  <nav id="nav">
+    <button data-p="ringkasan" class="on">1. Ringkasan</button>
+    <button data-p="penjualan">2. Penjualan</button>
+    <button data-p="pelanggan">3. Pelanggan</button>
+    <button data-p="paket">4. Rekomendasi Paket Produk</button>
+  </nav>
+</header>
+<main>
+  <!-- 1. RINGKASAN -->
+  <section class="page on" id="ringkasan">
+    <h2 id="sumTitle"></h2>
+    <p class="lead">Perbandingan Januari–November 2011 dengan periode yang sama tahun 2010. Target perusahaan: naik 10% dari tahun lalu
+      (untuk pembatalan: turun 10%). <b>Tercapai</b> = target terpenuhi, <b>Hampir</b> = sudah 90% dari target, <b>Belum</b> = di bawah itu.</p>
+    <div class="grid g6" id="kpis"></div>
+    <div class="grid g32" style="margin-top:14px">
+      <div class="card"><h3 id="trendTitle"></h3><div class="sub">Penjualan per bulan (£). Garis putus-putus = 2010, garis tebal = 2011.</div><div id="chTrend"></div></div>
+      <div class="card"><h3>Apa artinya & apa yang perlu dilakukan</h3><ul class="story" id="story"></ul></div>
+    </div>
+  </section>
+
+  <!-- 2. PENJUALAN -->
+  <section class="page" id="penjualan">
+    <h2 id="salesTitle"></h2>
+    <p class="lead">Gunakan pilihan di bawah untuk melihat wilayah, kategori, atau tahun tertentu. Arahkan kursor ke grafik untuk melihat angka detail.</p>
+    <div class="filters">
+      <div><label>Wilayah</label><select id="fWil"></select></div>
+      <div><label>Kategori produk</label><select id="fCat"></select></div>
+      <div><label>Tahun (produk & negara)</label><select id="fYr"><option>Semua</option><option>2010</option><option selected>2011</option></select></div>
+    </div>
+    <div class="grid g2">
+      <div class="card"><h3 id="sTrendTitle"></h3><div class="sub">Penjualan per bulan, 2010 vs 2011 (Desember 2011 hanya sampai tanggal 9)</div><div id="chSTrend"></div></div>
+      <div class="card"><h3 id="catTitle"></h3><div class="sub">Total penjualan per kategori produk</div><div id="chCat"></div></div>
+    </div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card"><h3 id="prodTitle"></h3><div class="sub">10 produk dengan penjualan (£) tertinggi</div><div id="chProd"></div></div>
+      <div class="card"><h3 id="ctryTitle"></h3><div class="sub">10 negara pembeli terbesar di luar Inggris</div><div id="chCtry"></div></div>
+    </div>
+  </section>
+
+  <!-- 3. PELANGGAN -->
+  <section class="page" id="pelanggan">
+    <h2 id="custTitle"></h2>
+    <p class="lead">Pelanggan dikelompokkan berdasarkan tiga hal: <b>kapan terakhir belanja</b>, <b>seberapa sering</b>, dan <b>berapa total belanjanya</b>.
+      Setiap kelompok punya tindakan yang disarankan.</p>
+    <div class="filters"><div><label>Wilayah</label><select id="fWilC"></select></div></div>
+    <div class="grid g6" id="groups"></div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card"><h3 id="shareTitle"></h3><div class="sub">Porsi jumlah pelanggan vs porsi penjualan tiap kelompok</div><div id="chShare"></div></div>
+      <div class="card"><h3 id="retTitle"></h3><div class="sub">Dari 100 pelanggan yang belanja di kuartal sebelumnya, berapa yang belanja lagi di kuartal ini</div><div id="chRet"></div></div>
+    </div>
+    <div class="card" style="margin-top:14px"><h3 id="contactTitle"></h3>
+      <div class="sub">Pelanggan bernilai menengah–besar yang jeda belanjanya sekarang jauh lebih lama dari kebiasaannya sendiri (1–6 bulan tidak belanja). Diurutkan dari total belanja terbesar.</div>
+      <div class="tbl"><table id="contact"></table></div></div>
+  </section>
+
+  <!-- 4. PAKET PRODUK -->
+  <section class="page" id="paket">
+    <h2>Produk yang sering dibeli bersamaan: kandidat paket hemat & rekomendasi "beli juga"</h2>
+    <p class="lead" id="bundleLead"></p>
+    <div class="grid g6" id="bundles"></div>
+    <p class="help">Cara membaca: "8 dari 10 pembeli A juga membeli B" artinya dari setiap 10 pesanan yang berisi A, sekitar 8 juga berisi B.
+      "x kali lebih sering" membandingkan dengan peluang B dibeli secara acak; makin besar, makin kuat hubungannya.</p>
+  </section>
+</main>
+<footer>Sumber data: Online Retail II, UCI Machine Learning Repository · diolah dengan Python & DuckDB · dashboard tugas akhir Business Intelligence</footer>
+
+<script>/*__PLOTLY__*/</script>
+<script>
+const D = __DATA__;
+const C = { base:"#3b6ea5", base2:"#a9c1dc", accent:"#e07a1f", good:"#2e7d32", warn:"#d89a00", bad:"#c62828", line:"#e5e7eb", muted:"#6b7280" };
+const BULAN = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+const WIL = ["Semua","Inggris","Eropa (luar Inggris)","Luar Eropa"];
+const fmt = (v, d=0) => v.toLocaleString("id-ID", {minimumFractionDigits:d, maximumFractionDigits:d});
+const gbp = v => "£" + fmt(Math.round(v));
+const jt = v => Math.abs(v) >= 1e6 ? "£" + fmt(v/1e6, 1) + " jt" : (Math.abs(v) >= 1e3 ? "£" + fmt(v/1e3, 0) + " rb" : gbp(v));
+const pct = (v, d=1) => fmt(v*100, d) + "%";
+const sum = (a, f) => a.reduce((s, r) => s + f(r), 0);
+const CFG = {displayModeBar:false, responsive:true};
+function L(extra) {
+  return Object.assign({ margin:{l:64,r:16,t:8,b:40}, height:300, font:{family:"Segoe UI, Arial", size:12, color:"#1f2933"},
+    paper_bgcolor:"#fff", separators:",.", plot_bgcolor:"#fff", showlegend:false, hoverlabel:{bgcolor:"#fff"},
+    xaxis:{showgrid:false, linecolor:C.line, automargin:true, fixedrange:true},
+    yaxis:{gridcolor:C.line, zeroline:false, automargin:true, fixedrange:true} }, extra || {});
+}
+
+/* ---------- navigation ---------- */
+document.querySelectorAll("#nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".page").forEach(p => p.classList.toggle("on", p.id === b.dataset.p));
+  window.dispatchEvent(new Event("resize"));
+});
+
+/* ---------- 1. RINGKASAN ---------- */
+function status(cur, prev, lowerBetter) {
+  const target = lowerBetter ? prev * 0.9 : prev * 1.1;
+  let s;
+  if (!lowerBetter) s = cur >= target ? "Tercapai" : (cur >= 0.9 * target ? "Hampir" : "Belum");
+  else s = cur <= target ? "Tercapai" : (cur <= target / 0.9 ? "Hampir" : "Belum");
+  return {s, target, color: {Tercapai:C.good, Hampir:C.warn, Belum:C.bad}[s]};
+}
+function renderSummary() {
+  const H = D.headline;
+  const items = [
+    ["Total penjualan", H.rev, jt, false, "Nilai seluruh pesanan setelah dikurangi pembatalan"],
+    ["Jumlah pesanan", H.orders, v => fmt(v), false, "Pesanan yang tidak dibatalkan"],
+    ["Rata-rata nilai per pesanan", H.aov, gbp, false, "Total penjualan ÷ jumlah pesanan"],
+    ["Jumlah pelanggan aktif", H.customers, v => fmt(v), false, "Pelanggan terdaftar yang belanja minimal sekali"],
+    ["Pelanggan yang kembali belanja", H.back, v => pct(v, 0), false, "Rata-rata per kuartal: dari pelanggan kuartal lalu, berapa yang belanja lagi"],
+    ["Pesanan dibatalkan", H.cancel, v => pct(v), true, "Porsi pesanan yang dibatalkan (makin kecil makin baik)"],
+  ];
+  let ok = 0, near = 0, bad = 0;
+  document.getElementById("kpis").innerHTML = items.map(([name, [cur, prev], f, lower, help]) => {
+    const st = status(cur, prev, lower); if (st.s === "Tercapai") ok++; else if (st.s === "Hampir") near++; else bad++;
+    const chg = cur / prev - 1, good = lower ? chg < 0 : chg > 0;
+    return `<div class="card kpi" style="border-top:4px solid ${st.color}" title="${help}">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="label">${name}</span>
+      <span class="chip" style="background:${st.color}">${st.s}</span></div>
+      <div class="val">${f(cur)}</div>
+      <div class="chg ${good ? "up" : "down"}">${chg >= 0 ? "▲" : "▼"} ${pct(Math.abs(chg))} dari 2010 (${f(prev)})</div>
+      <div class="tgt">Target: ${f(st.target)}</div></div>`;
+  }).join("");
+  const g = H.rev[0] / H.rev[1] - 1;
+  document.getElementById("sumTitle").textContent =
+    `Penjualan 2011 hanya naik ${pct(g)}, jauh dari target 10%: ${ok} target tercapai, ${near} hampir, ${bad} belum`;
+
+  // monthly trend 2010 vs 2011
+  const by = (y) => BULAN.map((_, i) => sum(D.cube.filter(r => r.year === y && r.month === i + 1), r => r.rev));
+  const y10 = by(2010), y11 = by(2011); y11[11] = null;
+  const peak = y11.indexOf(Math.max(...y11.filter(v => v !== null)));
+  document.getElementById("trendTitle").textContent = `Penjualan selalu memuncak September–November (puncak 2011: ${BULAN[peak]}, ${jt(y11[peak])})`;
+  Plotly.newPlot("chTrend", [
+    {x:BULAN, y:y10, name:"2010", mode:"lines", line:{color:C.base2, width:2, dash:"dot"}, hovertemplate:"%{x} 2010: £%{y:,.0f}<extra></extra>"},
+    {x:BULAN, y:y11, name:"2011", mode:"lines+markers", line:{color:C.base, width:3}, hovertemplate:"%{x} 2011: £%{y:,.0f}<extra></extra>"},
+  ], L({showlegend:true, legend:{orientation:"h", y:1.12}, yaxis:{gridcolor:C.line, tickprefix:"£", tickformat:"~s", fixedrange:true},
+       annotations:[{x:BULAN[peak], y:y11[peak], text:"Musim belanja akhir tahun", showarrow:true, arrowhead:0, ax:-70, ay:-10, font:{size:11}}]}), CFG);
+
+  const r = D.retention, worst = r.reduce((a, b) => a.kembali < b.kembali ? a : b);
+  const b0 = D.bundles[0];
+  const atRisk = D.contactTotal["Semua"];
+  document.getElementById("story").innerHTML = [
+    `<b>Penjualan stagnan.</b> Naik ${pct(g)} saja, padahal jumlah pesanan ${H.orders[0] >= H.orders[1] ? "naik" : "turun"} ${pct(Math.abs(H.orders[0]/H.orders[1]-1))}. Pertumbuhan datang dari nilai per pesanan yang lebih besar, bukan dari pelanggan baru.`,
+    `<b>Banyak pelanggan tidak kembali.</b> Di kuartal terburuk (${worst.q}) hanya ${fmt(worst.kembali,0)} dari 100 pelanggan yang belanja lagi.`,
+    `<b>Hal yang sudah baik:</b> pembatalan pesanan turun dan pelanggan membeli lebih banyak barang per pesanan.`,
+    `<b>Tindakan 1:</b> hubungi ${fmt(atRisk.n)} pelanggan bernilai besar yang terlambat belanja dari kebiasaannya (lihat halaman Pelanggan).`,
+    `<b>Tindakan 2:</b> buat paket produk, misalnya ${b0.a} + ${b0.b} (lihat halaman Rekomendasi Paket).`,
+    `<b>Tindakan 3:</b> siapkan stok dan promosi sejak Agustus untuk menyambut puncak September–November.`,
+  ].map(s => `<li>${s}</li>`).join("");
+}
+
+/* ---------- 2. PENJUALAN ---------- */
+function fillSelect(id, opts, val) {
+  const s = document.getElementById(id); s.innerHTML = opts.map(o => `<option${o === val ? " selected" : ""}>${o}</option>`).join("");
+}
+function renderSales() {
+  const w = fWil.value, cat = fCat.value, yr = fYr.value;
+  const rows = D.cube.filter(r => (w === "Semua" || r.wil === w) && (cat === "Semua kategori" || r.category === cat));
+  const by = (y) => BULAN.map((_, i) => sum(rows.filter(r => r.year === y && r.month === i + 1), r => r.rev));
+  const y10 = by(2010), y11 = by(2011);
+  const t10 = sum(y10.slice(0, 11), v => v), t11 = sum(y11.slice(0, 11), v => v), g = t10 ? t11 / t10 - 1 : 0;
+  const scope = (w === "Semua" ? "semua wilayah" : w) + (cat === "Semua kategori" ? "" : `, kategori ${cat}`);
+  document.getElementById("salesTitle").textContent = `Penjualan ${scope}: ${jt(t11)} pada Jan–Nov 2011 (${g >= 0 ? "naik" : "turun"} ${pct(Math.abs(g))} dari 2010)`;
+  document.getElementById("sTrendTitle").textContent = g >= 0 ? `2011 lebih tinggi ${pct(g)} dari 2010 (Jan–Nov)` : `2011 lebih rendah ${pct(-g)} dari 2010 (Jan–Nov)`;
+  Plotly.react("chSTrend", [
+    {x:BULAN, y:y10, type:"bar", name:"2010", marker:{color:C.base2}, hovertemplate:"%{x} 2010: £%{y:,.0f}<extra></extra>"},
+    {x:BULAN, y:y11, type:"bar", name:"2011", marker:{color:BULAN.map((_, i) => i === 11 ? "#d5dde6" : C.base)}, hovertemplate:"%{x} 2011: £%{y:,.0f}<extra></extra>"},
+  ], L({barmode:"group", showlegend:true, legend:{orientation:"h", y:1.12}, yaxis:{gridcolor:C.line, tickprefix:"£", tickformat:"~s", fixedrange:true}}), CFG);
+
+  // category (area + year)
+  const cr = D.cube.filter(r => (w === "Semua" || r.wil === w) && (yr === "Semua" || r.year === +yr));
+  const cats = {}; cr.forEach(r => cats[r.category] = (cats[r.category] || 0) + r.rev);
+  const ce = Object.entries(cats).filter(([k]) => k !== "Non-produk").sort((a, b) => a[1] - b[1]);
+  const total = sum(ce, e => e[1]);
+  const topNamed = ce.filter(e => e[0] !== "Lainnya").slice(-1)[0];
+  document.getElementById("catTitle").textContent = `${topNamed[0]} adalah kategori terbesar (${pct(topNamed[1] / total, 0)} penjualan)`;
+  Plotly.react("chCat", [{x:ce.map(e => e[1]), y:ce.map(e => e[0]), type:"bar", orientation:"h",
+      marker:{color:ce.map(e => e[0] === cat ? C.accent : (e[0] === "Lainnya" ? C.base2 : C.base))},
+      hovertemplate:"%{y}: £%{x:,.0f}<extra></extra>"}],
+    L({height:320, xaxis:{gridcolor:C.line, tickprefix:"£", tickformat:"~s", fixedrange:true}, yaxis:{automargin:true, fixedrange:true}}), CFG);
+
+  const tp = (D.top[`${yr}|${w}`] || []).slice().reverse();
+  document.getElementById("prodTitle").textContent = tp.length ? `Produk terlaris: ${tp[tp.length - 1].name}` : "Produk terlaris";
+  Plotly.react("chProd", [{x:tp.map(p => p.rev), y:tp.map(p => p.name), type:"bar", orientation:"h", marker:{color:C.base},
+      customdata:tp.map(p => p.qty), hovertemplate:"%{y}<br>£%{x:,.0f} · %{customdata:,} unit<extra></extra>"}],
+    L({height:340, xaxis:{gridcolor:C.line, tickprefix:"£", tickformat:"~s", fixedrange:true}, yaxis:{automargin:true, fixedrange:true}}), CFG);
+
+  const ct = (D.countries[yr] || []).slice().reverse();
+  const uk = sum(D.cube.filter(r => r.wil === "Inggris" && (yr === "Semua" || r.year === +yr)), r => r.rev);
+  const all = sum(D.cube.filter(r => yr === "Semua" || r.year === +yr), r => r.rev);
+  document.getElementById("ctryTitle").textContent = `Inggris menyumbang ${pct(uk / all, 0)} penjualan; pasar luar terbesar: ${ct[ct.length - 1].country}`;
+  Plotly.react("chCtry", [{x:ct.map(c => c.rev), y:ct.map(c => c.country), type:"bar", orientation:"h", marker:{color:C.base},
+      hovertemplate:"%{y}: £%{x:,.0f}<extra></extra>"}],
+    L({height:340, xaxis:{gridcolor:C.line, tickprefix:"£", tickformat:"~s", fixedrange:true}, yaxis:{automargin:true, fixedrange:true}}), CFG);
+}
+
+/* ---------- 3. PELANGGAN ---------- */
+const GCOL = {"Pelanggan Terbaik":C.good, "Pelanggan Setia":C.base, "Pelanggan Baru & Berpotensi":"#7a9cc6", "Berisiko Hilang":C.accent, "Sudah Lama Tidak Belanja":"#9aa5b1"};
+function renderCustomers() {
+  const w = fWilC.value, G = D.groups[w] || [];
+  const nTot = sum(G, g => g.n), rTot = sum(G, g => g.rev);
+  document.getElementById("groups").innerHTML = G.map(g => {
+    const [desc, act] = D.groupInfo[g.grp];
+    return `<div class="card grp" style="border-left-color:${GCOL[g.grp]}"><h3>${g.grp}</h3>
+      <div class="n">${fmt(g.n)} <span style="font-size:13px;font-weight:400;color:#6b7280">pelanggan</span></div>
+      <div class="sub">${pct(g.rev / rTot, 0)} dari total penjualan · rata-rata belanja ${gbp(g.avg)} · terakhir belanja ±${fmt(g.rec)} hari lalu</div>
+      <div style="font-size:12px">${desc}</div><div class="act"><b>Saran:</b> ${act}</div></div>`;
+  }).join("");
+  const best = G.find(g => g.grp === "Pelanggan Terbaik");
+  document.getElementById("custTitle").textContent = `${pct(best.n / nTot, 0)} pelanggan terbaik menghasilkan ${pct(best.rev / rTot, 0)} penjualan (${w === "Semua" ? "semua wilayah" : w})`;
+  document.getElementById("shareTitle").textContent = `Pelanggan terbaik sedikit tapi menyumbang penjualan terbesar`;
+  Plotly.react("chShare", [
+    {x:G.map(g => g.grp.replace(/ (?=\S+$)/, "<br>")), y:G.map(g => g.n / nTot), type:"bar", name:"Porsi pelanggan", marker:{color:C.base2}, hovertemplate:"%{x}<br>%{y:.0%} pelanggan<extra></extra>"},
+    {x:G.map(g => g.grp.replace(/ (?=\S+$)/, "<br>")), y:G.map(g => g.rev / rTot), type:"bar", name:"Porsi penjualan", marker:{color:C.base}, hovertemplate:"%{x}<br>%{y:.0%} penjualan<extra></extra>"},
+  ], L({barmode:"group", showlegend:true, legend:{orientation:"h", y:1.12}, yaxis:{gridcolor:C.line, tickformat:".0%", fixedrange:true},
+       xaxis:{tickangle:0, automargin:true, fixedrange:true, tickfont:{size:11}}}), CFG);
+
+  const R = D.retention, worst = R.reduce((a, b) => a.kembali < b.kembali ? a : b);
+  document.getElementById("retTitle").textContent = `Kuartal ${worst.q} paling buruk: hanya ${fmt(worst.kembali, 0)} dari 100 pelanggan kembali`;
+  Plotly.react("chRet", [{x:R.map(r => r.q), y:R.map(r => r.kembali), type:"bar",
+      marker:{color:R.map(r => r === worst ? C.bad : C.base)}, text:R.map(r => fmt(r.kembali, 0)), textposition:"outside",
+      customdata:R.map(r => [r.S, r.lost]), hovertemplate:"%{x}: %{y:.0f} dari 100 kembali<br>(%{customdata[0]:,} pelanggan kuartal lalu, %{customdata[1]:,} tidak kembali)<extra></extra>"}],
+    L({yaxis:{gridcolor:C.line, range:[0, 100], fixedrange:true}}), CFG);
+
+  const ct = D.contacts[w] || [], tot = D.contactTotal[w] || {n:0, rev:0};
+  document.getElementById("contactTitle").textContent = `Perlu dihubungi minggu ini: ${fmt(tot.n)} pelanggan bernilai ${jt(tot.rev)} terlambat belanja dari kebiasaannya (25 teratas ditampilkan)`;
+  const pc = {"Sangat terlambat":C.bad, "Terlambat":C.warn};
+  document.getElementById("contact").innerHTML = `<tr><th>ID pelanggan</th><th>Negara</th><th>Terakhir belanja</th><th class="num">Sudah tidak belanja</th>
+    <th class="num">Biasanya belanja tiap</th><th class="num">Jumlah pesanan</th><th class="num">Total belanja</th><th>Status</th></tr>` +
+    ct.map(r => `<tr><td>${r.customer_id}</td><td>${r.country}</td><td>${r.last}</td><td class="num">${fmt(r.recency)} hari</td>
+      <td class="num">${fmt(r.interval)} hari</td><td class="num">${fmt(r.frequency)}</td><td class="num">${gbp(r.monetary)}</td>
+      <td><span class="chip" style="background:${pc[r.status]}">${r.status} (${fmt(r.late,1)}×)</span></td></tr>`).join("");
+}
+
+/* ---------- 4. PAKET ---------- */
+function renderBundles() {
+  document.getElementById("bundleLead").textContent = `Dihitung dari ${fmt(D.basketOrders)} pesanan pelanggan Inggris tahun 2011. Setiap kartu adalah pasangan produk
+    yang jauh lebih sering dibeli bersama daripada kebetulan. Gunakan untuk paket hemat, penempatan berdampingan di katalog, atau saran "pelanggan juga membeli".`;
+  document.getElementById("bundles").innerHTML = D.bundles.slice(0, 12).map(b => `<div class="card bundle">
+    <div class="sub">Jika pelanggan membeli</div><div class="arrow"><b>${b.a}</b></div>
+    <div class="sub" style="margin-top:6px">tawarkan juga</div><div class="arrow"><b>${b.b}</b></div>
+    <div style="margin-top:8px"><span class="big">${b.of10} dari 10</span> pembeli juga membelinya</div>
+    <div class="sub" style="margin-top:4px">${fmt(b.orders)} pesanan berisi keduanya · ${fmt(b.lift, 0)}× lebih sering dari biasa</div></div>`).join("");
+}
+
+/* ---------- init ---------- */
+const fWil = document.getElementById("fWil"), fCat = document.getElementById("fCat"), fYr = document.getElementById("fYr"), fWilC = document.getElementById("fWilC");
+fillSelect("fWil", WIL, "Semua"); fillSelect("fWilC", WIL, "Semua");
+fillSelect("fCat", ["Semua kategori"].concat(D.categories.filter(c => c !== "Non-produk")), "Semua kategori");
+[fWil, fCat, fYr].forEach(s => s.onchange = renderSales); fWilC.onchange = renderCustomers;
+renderSummary(); renderSales(); renderCustomers(); renderBundles();
+</script>
+</body>
+</html>

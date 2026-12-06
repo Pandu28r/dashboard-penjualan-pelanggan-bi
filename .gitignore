@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.venv-*/
+
+# Data (dataset >100 MB, download via etl/download_data.py)
+data/raw/
+data/*.duckdb
+data/*.duckdb.wal
+data/tmp/
+
+# Node
+node_modules/
+dashboard/web/dist/
+
+# OS / editor
+*:Zone.Identifier
+.DS_Store
+Thumbs.db
+.vscode/
