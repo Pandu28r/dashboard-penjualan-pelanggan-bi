@@ -2,7 +2,7 @@
 
 Reads the DuckDB warehouse + marts produced by the ETL/analytics pipeline and pre-aggregates
 everything into a small JSON payload. Then:
-  1. dashboard/web/src/data.json -> React app (dashboard/web) built by Vite into one self-contained
+  1. frontend/src/data/data.json -> React app (frontend/) built by Vite into one self-contained
      HTML file (JS, CSS, font inlined; works offline, opened by double-click) -> dashboard_penjualan.html
   2. the first (Plotly) version is still written to dashboard/dashboard_lama.html as a fallback.
 If Node/npm is not installed, step 1 is skipped with a message and the existing dashboard_penjualan.html stays.
@@ -24,8 +24,8 @@ DB = str(ROOT / "data" / "retail_bi.duckdb")
 OUT = ROOT / "dashboard_penjualan.html"                      # final deliverable (React build)
 LEGACY_OUT = Path(__file__).with_name("dashboard_lama.html")  # previous Plotly version, kept as fallback
 TEMPLATE = Path(__file__).with_name("template.html")
-WEB = Path(__file__).with_name("web")
-WEB_DATA = WEB / "src" / "data.json"
+WEB = ROOT / "frontend"
+WEB_DATA = WEB / "src" / "data" / "data.json"
 
 WIL = """CASE WHEN region = 'UK' THEN 'Inggris'
               WHEN region LIKE 'Eropa%' THEN 'Eropa (luar Inggris)'
@@ -67,21 +67,22 @@ def title_case(s):
 
 def build():
     con = duckdb.connect(DB, read_only=True)
+    # Sums are taken as DECIMAL and every GROUP BY is ordered, so two runs give byte-identical output.
     con.execute(f"CREATE TEMP VIEW s AS SELECT *, {WIL} AS wil FROM mart.v_sales")
 
     # ---- monthly sales cube: month x area x category
-    cube = q(con, """SELECT year, month, wil, category, round(sum(line_amount), 2) rev,
+    cube = q(con, """SELECT year, month, wil, category, round(sum(line_amount::DECIMAL(18,4)), 2) rev,
                             sum(quantity) FILTER (WHERE NOT is_cancelled) qty
-                     FROM s GROUP BY ALL""")
+                     FROM s GROUP BY ALL ORDER BY ALL""")
     orders = q(con, """SELECT year, month, wil,
                               count(DISTINCT invoice_no) FILTER (WHERE NOT is_cancelled) orders,
                               count(DISTINCT invoice_no) FILTER (WHERE is_cancelled) cancels,
                               count(DISTINCT customer_id) FILTER (WHERE customer_id <> 'UNKNOWN') customers
-                       FROM s GROUP BY ALL""")
+                       FROM s GROUP BY ALL ORDER BY ALL""")
 
     # ---- top products / countries per (year, area)
-    prod = q(con, """SELECT CAST(year AS VARCHAR) yr, wil, description name, round(sum(line_amount)) rev,
-                            sum(quantity) qty FROM s WHERE NOT is_non_product AND NOT is_cancelled GROUP BY ALL""")
+    prod = q(con, """SELECT CAST(year AS VARCHAR) yr, wil, description name, round(sum(line_amount::DECIMAL(18,4))) rev,
+                            sum(quantity) qty FROM s WHERE NOT is_non_product AND NOT is_cancelled GROUP BY ALL ORDER BY ALL""")
     allyr = prod.groupby(["wil", "name"], as_index=False)[["rev", "qty"]].sum().assign(yr="Semua")
     prod = pd.concat([prod, allyr])
     allw = prod.groupby(["yr", "name"], as_index=False)[["rev", "qty"]].sum().assign(wil="Semua")
@@ -90,8 +91,8 @@ def build():
     top = {f"{y}|{w}": g.nlargest(10, "rev")[["name", "rev", "qty"]].to_dict("records")
            for (y, w), g in prod.groupby(["yr", "wil"])}
 
-    ctry = q(con, """SELECT CAST(year AS VARCHAR) yr, country, round(sum(line_amount)) rev FROM s
-                     WHERE country <> 'United Kingdom' GROUP BY ALL""")
+    ctry = q(con, """SELECT CAST(year AS VARCHAR) yr, country, round(sum(line_amount::DECIMAL(18,4))) rev FROM s
+                     WHERE country <> 'United Kingdom' GROUP BY ALL ORDER BY ALL""")
     ctry = pd.concat([ctry, ctry.groupby("country", as_index=False).rev.sum().assign(yr="Semua")])
     ctry["country"] = ctry.country.replace(COUNTRY_ID)
     countries = {y: g.nlargest(10, "rev")[["country", "rev"]].to_dict("records") for y, g in ctry.groupby("yr")}
@@ -142,7 +143,7 @@ def build():
 
     # ---- headline numbers: 2011 vs 2010, Jan-Nov (Dec 2011 only has 9 days)
     def period(y):
-        return q(con, f"""SELECT sum(line_amount) rev,
+        return q(con, f"""SELECT sum(line_amount::DECIMAL(18,4)) rev,
             count(DISTINCT invoice_no) FILTER (WHERE NOT is_cancelled) orders,
             count(DISTINCT invoice_no) FILTER (WHERE is_cancelled) cancels,
             count(DISTINCT customer_id) FILTER (WHERE customer_id <> 'UNKNOWN') customers
@@ -181,13 +182,13 @@ def rankings(con):
         p = p[p[2011] > 0]
         return [{"name": n, "rev": round(float(r[2011])), "prev": round(float(r[2010]))} for n, r in p.iterrows()]
 
-    prod = q(con, """SELECT year, wil, category, description name, sum(line_amount) rev FROM s
+    prod = q(con, """SELECT year, wil, category, description name, sum(line_amount::DECIMAL(18,4)) rev FROM s
                      WHERE NOT is_non_product AND NOT is_cancelled AND month <= 11 AND year IN (2010, 2011)
-                     GROUP BY ALL""")
+                     GROUP BY ALL ORDER BY ALL""")
     prod["name"] = prod.name.map(title_case)
-    ctry = q(con, """SELECT year, wil, category, country name, sum(line_amount) rev FROM s
+    ctry = q(con, """SELECT year, wil, category, country name, sum(line_amount::DECIMAL(18,4)) rev FROM s
                      WHERE country <> 'United Kingdom' AND month <= 11 AND year IN (2010, 2011)
-                     GROUP BY ALL""")
+                     GROUP BY ALL ORDER BY ALL""")
     ctry["name"] = ctry.name.replace(COUNTRY_ID)
     return {"topProducts": {key: top10(d, "name") for key, d in slices(prod)},
             "topCountries": {key: top10(d, "name") for key, d in slices(ctry)}}
@@ -205,7 +206,7 @@ def strict(o):
 
 
 def build_web():
-    """npm build of dashboard/web, then copy the single-file result to the project root. Returns True on success."""
+    """npm build of frontend/, then copy the single-file result to the project root. Returns True on success."""
     npm = shutil.which("npm")  # resolves npm.cmd on Windows too
     if not npm:
         print("Node/npm tidak ditemukan: langkah React dilewati, dashboard_penjualan.html yang ada tetap dipakai.")

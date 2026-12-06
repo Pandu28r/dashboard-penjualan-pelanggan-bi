@@ -25,11 +25,11 @@ Buka `dashboard_penjualan.html` di browser (Chrome, Edge, atau Firefox). Tidak a
 data/raw/online_retail_ii.csv               dataset mentah (diunduh otomatis)
   → etl/run_etl.py                          DuckDB: staging (stg) → star schema Kimball (dw)
   → analytics/run_analytics.py              mart: KPI, RFM, K-Means, Apriori, model churn, tren
-  → dashboard/build_dashboard.py            agregat → dashboard/web/src/data.json
-  → dashboard/web (React + Vite + Recharts) → dashboard_penjualan.html (satu file, offline)
+  → dashboard/build_dashboard.py            agregat → frontend/src/data/data.json
+  → frontend/ (React + Vite + Recharts)     → dashboard_penjualan.html (satu file, offline)
 ```
 
-Database hasil ETL tersimpan di `data/retail_bi.duckdb` dan tidak ikut di repo, karena dibuat ulang oleh pipeline.
+Database hasil ETL tersimpan di `data/retail_bi.duckdb` dan tidak ikut di repo, karena dibuat ulang oleh pipeline. Pipeline bersifat deterministik: dua kali dijalankan menghasilkan `data.json` dan `dashboard_penjualan.html` yang identik.
 
 ## Struktur folder
 
@@ -38,10 +38,27 @@ Database hasil ETL tersimpan di `data/retail_bi.duckdb` dan tidak ikut di repo, 
 | `etl/` | Unduh dataset, profiling, pembersihan, dan pemuatan ke data warehouse |
 | `analytics/` | Analisis pelanggan dan data mining |
 | `dashboard/build_dashboard.py` | Menyiapkan data dashboard dan mem-build versi React |
-| `dashboard/web/` | Kode sumber dashboard (React 19, Tailwind CSS 4, Recharts) |
+| `frontend/` | Kode sumber dashboard (React 19, Tailwind CSS 4, Recharts); rinciannya di bawah |
 | `dashboard/dashboard_lama.html` | Versi Plotly sebelumnya (cadangan) |
 | `app/app.py` | Dashboard teknis 8 halaman (Plotly Dash) untuk analis |
 | `run_all.py` | Menjalankan seluruh pipeline dengan satu perintah |
+
+### Frontend (`frontend/src/`)
+
+```
+pages/              satu file per halaman, hanya menyusun bagian-bagiannya
+features/<halaman>/ bagian khusus satu halaman (mis. filter penjualan, daftar kontak, pencarian paket)
+components/
+  ui/               tombol, kolom cari, pilihan wilayah, bagian lipat, dll.
+  layout/           kerangka halaman (navigasi) dan judul kesimpulan
+  charts/           grafik (Recharts dan HTML) beserta tampilan tabelnya
+  tables/           ResponsiveTable: tabel di desktop, daftar bertumpuk di ponsel
+data/               data.json hasil pipeline + fungsi hitung murni (penjualan, rapor, pelanggan, paket) + unit test
+hooks/              routing hash (#/pelanggan) dan state filter penjualan
+lib/                format angka Indonesia, aturan status target, warna, unduh CSV
+```
+
+Semua import memakai alias `@/` (menunjuk ke `src/`). Aturan status target: target = 2010 + 10% (indikator "makin kecil makin baik": − 10%); **Tercapai** ≥ target, **Hampir** ≥ 90% target, **Belum** di bawahnya.
 
 ## Menjalankan ulang dari awal
 
@@ -79,10 +96,13 @@ Setelah dataset terunduh, seluruh proses selesai dalam waktu kurang dari satu me
 ### Perintah tambahan
 
 ```bash
-# Mengembangkan tampilan dashboard dengan hot reload
-cd dashboard/web
+# Mengembangkan tampilan dashboard (hot reload di http://localhost:5173)
+cd frontend
 npm install
 npm run dev
+npm run lint     # ESLint
+npm test         # unit test angka kunci (Vitest)
+npm run build    # satu file di frontend/dist/index.html
 
 # Dashboard teknis untuk analis di http://127.0.0.1:8050
 python app/app.py

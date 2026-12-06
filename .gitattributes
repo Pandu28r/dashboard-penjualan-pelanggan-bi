@@ -1,0 +1,5 @@
+# Build outputs: keep them out of GitHub's language statistics and diffs.
+dashboard_penjualan.html linguist-generated=true
+dashboard/dashboard_lama.html linguist-generated=true
+frontend/src/data/data.json linguist-generated=true
+frontend/package-lock.json linguist-generated=true

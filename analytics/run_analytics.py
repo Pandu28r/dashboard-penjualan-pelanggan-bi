@@ -127,12 +127,17 @@ def segment(r, f, m):
 
 def rfm(con, ret):
     c = q(con, f"""
-        SELECT customer_id, any_value(country) country, any_value(region) region,
+        WITH home AS (  -- customers who bought from several countries: keep the one with the most spend (then the latest)
+            SELECT customer_id, arg_max(country, (spend, last_buy)) country, arg_max(region, (spend, last_buy)) region
+            FROM (SELECT customer_id, country, region, sum(line_amount) spend, max(invoice_ts) last_buy
+                  FROM mart.v_sales WHERE customer_id <> 'UNKNOWN' GROUP BY ALL)
+            GROUP BY 1)
+        SELECT customer_id, any_value(h.country) country, any_value(h.region) region,
                date_diff('day', max(invoice_ts) FILTER (WHERE NOT is_cancelled), TIMESTAMP '{SNAPSHOT}') recency,
                count(DISTINCT invoice_no) FILTER (WHERE NOT is_cancelled) frequency,
                round(sum(line_amount), 2) monetary,
                min(invoice_ts) first_ts, max(invoice_ts) FILTER (WHERE NOT is_cancelled) last_ts
-        FROM mart.v_sales WHERE customer_id <> 'UNKNOWN' GROUP BY 1 ORDER BY customer_id""")
+        FROM mart.v_sales JOIN home h USING (customer_id) WHERE customer_id <> 'UNKNOWN' GROUP BY 1 ORDER BY customer_id""")
     c = c[(c.frequency > 0) & (c.monetary > 0)].copy()
     rank = lambda s: s.rank(method="first")
     c["r_score"] = pd.qcut(rank(-c.recency), 5, labels=[1, 2, 3, 4, 5]).astype(int)

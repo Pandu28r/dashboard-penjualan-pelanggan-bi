@@ -12,7 +12,7 @@ data/tmp/
 
 # Node
 node_modules/
-dashboard/web/dist/
+frontend/dist/
 
 # OS / editor
 *:Zone.Identifier
